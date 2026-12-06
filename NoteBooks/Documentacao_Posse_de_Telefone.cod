@@ -1,0 +1,458 @@
+# Documentação Técnica — Extração e Tratamento dos Dados de Posse de Telefone Celular (2014)
+
+## 1. Descrição do projeto
+
+Este script tem como objetivo realizar a extração, inspeção, organização, tratamento e preparação dos dados referentes à posse de telefone móvel celular para uso pessoal no Brasil, utilizando informações da Pesquisa Nacional por Amostra de Domicílios (PNAD) de 2014, disponibilizadas pelo Instituto Brasileiro de Geografia e Estatística (IBGE).
+
+O processamento foi desenvolvido em Python, utilizando principalmente a biblioteca Pandas para manipulação de dados.
+
+O resultado final consiste em duas bases exportadas:
+
+- Um arquivo CSV contendo os três indicadores organizados em formato longo.
+- Um arquivo Excel contendo três abas separadas, uma para cada indicador.
+
+## 2. Tecnologias e bibliotecas utilizadas
+
+| Tecnologia | Finalidade |
+|---|---|
+| Python | Desenvolvimento do processamento |
+| Pandas | Leitura, tratamento e transformação dos dados |
+| openpyxl | Leitura e exportação de arquivos Excel |
+
+### Importação
+
+```python
+import pandas as pd
+```
+
+A biblioteca Pandas é utilizada para acessar as planilhas, selecionar tabelas, organizar categorias, transformar estruturas e exportar os resultados.
+
+## 3. Arquivo de entrada
+
+O script utiliza o seguinte arquivo:
+
+`03_Posse_de_Telefone_Movel_Celular.xlsx`
+
+A planilha contém informações relacionadas à posse de telefone móvel celular, organizadas em diferentes abas.
+
+A aba utilizada na extração principal é:
+
+`Tab 1.3.1.1 a 1.3.1.3`
+
+Nela estão localizadas três tabelas:
+
+- Tabela 1.3.1.1 — Quantidade de pessoas.
+- Tabela 1.3.1.2 — Distribuição percentual.
+- Tabela 1.3.1.3 — Percentual da população.
+
+## 4. Etapas do processamento
+
+### 4.1 Leitura e inspeção inicial
+
+Inicialmente, o arquivo Excel é carregado utilizando Pandas:
+
+```python
+df = pd.read_excel(
+    '03_Posse_de_Telefone_Movel_Celular.xlsx'
+)
+```
+
+Em seguida, são realizadas verificações exploratórias:
+
+- Dimensões da tabela (`shape`).
+- Identificação das colunas.
+- Informações gerais dos dados (`info`).
+- Valores ausentes.
+- Estatísticas descritivas (`describe`).
+- Quantidade total de valores nulos.
+- Quantidade de registros duplicados.
+
+Após a identificação das duplicatas, é executada a remoção dos registros repetidos utilizando `drop_duplicates()`.
+
+Também é apresentada a tabela após essa operação.
+
+### 4.2 Inspeção das abas da planilha
+
+Para identificar a organização interna do arquivo, todas as abas são carregadas:
+
+```python
+tabelas = pd.read_excel(
+    '03_Posse_de_Telefone_Movel_Celular.xlsx',
+    sheet_name=None,
+    engine='openpyxl'
+)
+```
+
+Um laço `for` percorre os DataFrames e apresenta:
+
+- Nome de cada aba.
+- Dimensões.
+- Nomes das colunas.
+
+Posteriormente, são selecionadas especificamente as abas de índice 2 e 3:
+
+```python
+tabelas = pd.read_excel(
+    '03_Posse_de_Telefone_Movel_Celular.xlsx',
+    sheet_name=[2, 3],
+    engine='openpyxl'
+)
+```
+
+São apresentadas informações estruturais e as primeiras cinco linhas de cada aba.
+
+O primeiro DataFrame dessa seleção é armazenado na variável `df_2015`, sendo utilizado para inspeção detalhada.
+
+Também são configuradas opções de visualização do Pandas para exibir todas as colunas e linhas da tabela.
+
+**Observação:** a variável `df_2015` é apenas um nome utilizado no código. O processamento principal documentado corresponde aos dados de 2014.
+
+### 4.3 Extração das três tabelas
+
+Após a inspeção, o arquivo é novamente carregado, agora selecionando diretamente a aba que contém as três tabelas.
+
+```python
+df = pd.read_excel(
+    arquivo,
+    sheet_name='Tab 1.3.1.1 a 1.3.1.3',
+    header=None
+)
+```
+
+O parâmetro `header=None` impede que o Pandas interprete automaticamente a primeira linha como cabeçalho.
+
+Isso permite selecionar as regiões da planilha utilizando posições específicas de linhas e colunas.
+
+As seis regiões consideradas são:
+
+- Brasil
+- Norte
+- Nordeste
+- Sudeste
+- Sul
+- Centro-Oeste
+
+#### 4.3.1 Tabela 1.3.1.1 — Quantidade de pessoas
+
+```python
+tabela_quantidade = df.iloc[4:43, 0:7].copy()
+```
+
+São extraídas as informações referentes à quantidade de pessoas por categoria e região.
+
+As colunas são renomeadas para identificar a categoria e as seis regiões.
+
+#### 4.3.2 Tabela 1.3.1.2 — Distribuição percentual
+
+```python
+tabela_distribuicao = df.iloc[4:43, 7:14].copy()
+```
+
+Essa tabela apresenta a distribuição percentual da população conforme as categorias e regiões.
+
+A seleção segue a mesma estrutura utilizada na tabela de quantidade de pessoas.
+
+#### 4.3.3 Tabela 1.3.1.3 — Percentual da população
+
+```python
+tabela_percentual = df.iloc[4:43, 14:21].copy()
+```
+
+Essa tabela apresenta os percentuais relacionados à posse de telefone móvel celular.
+
+As três tabelas são extraídas separadamente para permitir o tratamento individual de cada indicador.
+
+### 4.4 Remoção de linhas vazias e conversão numérica
+
+Após a extração, são removidas as linhas que não apresentam uma categoria identificada.
+
+A operação utiliza:
+
+```python
+dropna(subset=['Categoria'])
+```
+
+Posteriormente, os valores correspondentes às regiões são convertidos para formato numérico.
+
+A conversão é realizada por meio de `pd.to_numeric()`, utilizando `errors='coerce'`.
+
+Esse parâmetro permite transformar valores incompatíveis com o formato numérico em valores ausentes, evitando erros durante a conversão.
+
+O procedimento é aplicado às três tabelas.
+
+### 4.5 Organização das categorias
+
+Foi desenvolvida a função `organizar_categorias()` para padronizar as informações de sexo e faixa etária.
+
+A função começa criando uma cópia da tabela e removendo espaços desnecessários dos textos da coluna `Categoria`.
+
+Em seguida, percorre as categorias e identifica três grupos principais:
+
+- Total
+- Homens
+- Mulheres
+
+A variável `sexo_atual` mantém o grupo de sexo correspondente às faixas etárias seguintes.
+
+A função também utiliza `lower()` para facilitar a identificação das categorias, independentemente de diferenças entre letras maiúsculas e minúsculas.
+
+São criadas duas novas colunas:
+
+| Coluna | Descrição |
+|---|---|
+| Sexo | Identificação do grupo populacional |
+| Faixa_Etaria | Identificação da faixa etária correspondente |
+
+A função é aplicada individualmente às três tabelas:
+
+```python
+tabela_quantidade = organizar_categorias(
+    tabela_quantidade
+)
+
+tabela_distribuicao = organizar_categorias(
+    tabela_distribuicao
+)
+
+tabela_percentual = organizar_categorias(
+    tabela_percentual
+)
+```
+
+Essa padronização permite utilizar as mesmas categorias como referência durante as transformações posteriores.
+
+### 4.6 Padronização das colunas
+
+Após a organização das categorias, é realizada a padronização dos nomes das colunas.
+
+A região `Centro-Oeste` é renomeada para `Centro_Oeste`.
+
+Também é removida a coluna original `Categoria`, pois suas informações já foram reorganizadas nas colunas `Sexo` e `Faixa_Etaria`.
+
+Por fim, o índice das tabelas é reiniciado utilizando `reset_index()`.
+
+Essas operações são aplicadas às três tabelas.
+
+### 4.7 Transformação para formato longo
+
+Para facilitar a utilização dos dados em ferramentas de análise e visualização, foi desenvolvida a função `transformar_formato_longo()`.
+
+```python
+def transformar_formato_longo(
+    tabela,
+    indicador,
+    ano
+):
+    df_long = tabela.melt(
+        id_vars=['Sexo', 'Faixa_Etaria'],
+        var_name='Regiao',
+        value_name='Valor'
+    )
+
+    df_long['Indicador'] = indicador
+    df_long['Ano'] = ano
+
+    return df_long
+```
+
+A função utiliza `melt()` para transformar as colunas das regiões em registros individuais.
+
+As colunas mantidas são:
+
+- Sexo
+- Faixa_Etaria
+
+As demais colunas são reorganizadas em:
+
+- Regiao
+- Valor
+
+Também são adicionadas duas informações:
+
+- Indicador: identifica o tipo de informação armazenada.
+- Ano: identifica o período de referência.
+
+O ano utilizado no processamento é definido como 2014.
+
+### 4.8 Aplicação da função aos indicadores
+
+A função `transformar_formato_longo()` é aplicada às três tabelas.
+
+São criados três DataFrames:
+
+**dados_quantidade**
+
+Contém as informações sobre quantidade de pessoas.
+
+Indicador utilizado: `Quantidade de pessoas`.
+
+**dados_distribuicao**
+
+Contém as informações sobre distribuição percentual.
+
+Indicador utilizado: `Distribuicao percentual`.
+
+**dados_percentual**
+
+Contém os percentuais da população com posse de telefone.
+
+Indicador utilizado: `Percentual da populacao com telefone`.
+
+Os três DataFrames passam a apresentar uma estrutura padronizada, permitindo sua combinação.
+
+### 4.9 Integração dos indicadores
+
+Após a transformação, as três bases são reunidas utilizando `pd.concat()`.
+
+```python
+dados_telefone = pd.concat(
+    [
+        dados_quantidade,
+        dados_distribuicao,
+        dados_percentual
+    ],
+    ignore_index=True
+)
+```
+
+A concatenação é realizada verticalmente, adicionando os registros de uma tabela abaixo dos registros das outras.
+
+O parâmetro `ignore_index=True` cria um novo índice sequencial para o conjunto de dados.
+
+O resultado é uma base única contendo os três indicadores.
+
+Sua estrutura final apresenta as seguintes colunas:
+
+| Coluna | Descrição |
+|---|---|
+| Sexo | Grupo populacional |
+| Faixa_Etaria | Faixa etária |
+| Regiao | Grande Região brasileira |
+| Valor | Valor correspondente ao indicador |
+| Indicador | Tipo de informação |
+| Ano | Ano de referência |
+
+Essa estrutura permite utilizar uma única coluna de valores e diferenciar os indicadores por meio da coluna `Indicador`.
+
+## 5. Exportação dos dados
+
+Após a preparação, os resultados são exportados em dois formatos.
+
+### 5.1 Exportação CSV
+
+O primeiro arquivo gerado é:
+
+`posse_telefone_2014.csv`
+
+A exportação utiliza:
+
+```python
+dados_telefone.to_csv(
+    'posse_telefone_2014.csv',
+    index=False,
+    encoding='utf-8-sig'
+)
+```
+
+O formato CSV permite importar os dados em diferentes ferramentas de análise.
+
+A codificação `utf-8-sig` auxilia na compatibilidade de caracteres especiais, como acentos, durante a abertura do arquivo em programas como Excel.
+
+### 5.2 Exportação Excel
+
+O segundo arquivo gerado é:
+
+`posse_telefone_2014.xlsx`
+
+A exportação utiliza `ExcelWriter` com o mecanismo `openpyxl`.
+
+O arquivo contém três abas:
+
+| Aba | Conteúdo |
+|---|---|
+| Quantidade | Dados de quantidade de pessoas |
+| Distribuicao | Dados de distribuição percentual |
+| Percentual | Dados de percentual da população com posse de telefone |
+
+Cada tabela é exportada separadamente, sem incluir o índice do DataFrame.
+
+## 6. Estrutura dos dados finais
+
+O arquivo CSV apresenta uma estrutura única com as seguintes colunas:
+
+- `Sexo`
+- `Faixa_Etaria`
+- `Regiao`
+- `Valor`
+- `Indicador`
+- `Ano`
+
+Essa organização permite realizar análises utilizando filtros por ano, região, sexo, faixa etária e indicador.
+
+O arquivo Excel mantém os três indicadores separados, facilitando a inspeção individual de cada conjunto de dados.
+
+## 7. Aplicação no Looker Studio
+
+A base CSV pode ser utilizada como fonte de dados no Looker Studio.
+
+A estrutura preparada permite desenvolver:
+
+- Indicadores de quantidade de pessoas com telefone.
+- Comparações regionais.
+- Análises por sexo.
+- Análises por faixa etária.
+- Gráficos de distribuição percentual.
+- Comparações entre indicadores.
+- Filtros por região e categoria.
+
+A coluna `Indicador` permite selecionar o tipo de informação que será apresentado, enquanto a coluna `Valor` concentra os respectivos valores numéricos.
+
+## 8. Considerações finais
+
+O processamento desenvolvido permitiu transformar as informações da PNAD 2014 em uma estrutura organizada e adequada para análise de dados.
+
+A utilização do Pandas possibilitou automatizar a extração das três tabelas, padronizar as categorias, converter os valores e transformar as informações para um formato mais adequado à análise.
+
+A aplicação de funções auxiliares também contribuiu para reduzir a repetição de operações e manter um padrão de organização entre os indicadores.
+
+A criação de uma base consolidada em CSV facilita a utilização das informações em ferramentas de Business Intelligence, especialmente o Looker Studio.
+
+Dessa forma, os dados processados passam a integrar o projeto de análise da expansão tecnológica no Brasil entre 2013 e 2015.
+
+## 9. Observações técnicas e oportunidades de melhoria
+
+Durante a análise do código, alguns pontos podem ser considerados em futuras melhorias:
+
+1. **Leituras repetidas:** o arquivo Excel é carregado em diferentes momentos. A inspeção inicial e a extração poderiam ser organizadas para evitar leituras desnecessárias.
+
+2. **Remoção de duplicatas:** a remoção inicial é aplicada ao primeiro DataFrame, mas o arquivo é carregado novamente para a extração. Portanto, essa operação não é automaticamente aplicada às tabelas extraídas posteriormente.
+
+3. **Variável `df_2015`:** o nome pode gerar confusão, pois o processamento principal corresponde ao ano de 2014. Recomenda-se utilizar um nome como `df_aba_selecionada`.
+
+4. **Validação final:** recomenda-se verificar valores nulos, duplicatas, tipos de dados e quantidade de registros após a concatenação.
+
+5. **Padronização dos nomes:** recomenda-se manter uma convenção única para nomes de colunas e indicadores, especialmente ao integrar as bases de 2013, 2014 e 2015.
+
+6. **Uso de `inplace`:** as operações de renomeação e remoção de colunas podem ser reescritas com atribuição direta para facilitar a manutenção e evitar problemas de compatibilidade com versões futuras do Pandas.
+
+7. **Validação das categorias:** a função de organização pressupõe que as categorias estejam ordenadas conforme os grupos de sexo e faixas etárias da planilha original. Essa estrutura deve ser conferida antes do processamento.
+
+---
+
+## 10. Identificação do processamento
+
+**Projeto:** Expansão da Tecnologia — Posse de Celulares e Uso da Internet (2013–2015).
+
+**Ano processado:** 2014.
+
+**Fonte dos dados:** Instituto Brasileiro de Geografia e Estatística (IBGE) — PNAD.
+
+**Arquivo de entrada:** `03_Posse_de_Telefone_Movel_Celular.xlsx`.
+
+**Arquivos de saída:**
+- `posse_telefone_2014.csv`
+- `posse_telefone_2014.xlsx`
+
+**Linguagem:** Python.
+
+**Biblioteca principal:** Pandas.
