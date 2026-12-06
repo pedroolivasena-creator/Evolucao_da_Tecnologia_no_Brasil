@@ -1,0 +1,348 @@
+# Documentação Técnica — Extração e Tratamento dos Dados de Equipamentos Utilizados para Acessar a Internet (2015)
+
+## 1. Descrição do projeto
+
+Este script tem como objetivo realizar a extração, inspeção, organização, tratamento e preparação dos dados referentes aos equipamentos utilizados para acessar a internet no Brasil em 2015.
+
+As informações são provenientes da Pesquisa Nacional por Amostra de Domicílios (PNAD), disponibilizada pelo Instituto Brasileiro de Geografia e Estatística (IBGE).
+
+O processamento foi desenvolvido em Python, utilizando principalmente a biblioteca Pandas para manipulação e organização dos dados.
+
+O resultado final consiste em uma base estruturada contendo informações sobre equipamentos utilizados para acessar a internet, organizadas por região, situação, indicador e ano.
+
+Os dados são exportados em dois formatos:
+
+- CSV: para integração com ferramentas de análise e visualização.
+- Excel: para consulta e inspeção dos dados tratados.
+
+## 2. Tecnologias e bibliotecas utilizadas
+
+| Tecnologia | Finalidade |
+|---|---|
+| Python | Desenvolvimento do processamento |
+| Pandas | Leitura, extração, tratamento e organização dos dados |
+| openpyxl | Leitura e exportação de arquivos Excel |
+
+### Importação
+
+```python
+import pandas as pd
+```
+
+A biblioteca Pandas é utilizada para realizar todas as operações de manipulação dos dados.
+
+## 3. Arquivo de entrada
+
+O script utiliza o seguinte arquivo:
+
+`02_Equipamento_Utlizado_para_Acessar_a_Internet.xlsx`
+
+A planilha contém informações sobre os equipamentos utilizados para acessar a internet, organizadas em diferentes abas.
+
+O processamento seleciona as abas de índice 2 e 3 para inspeção inicial.
+
+```python
+tabelas = pd.read_excel(
+    '02_Equipamento_Utlizado_para_Acessar_a_Internet.xlsx',
+    sheet_name=[2, 3],
+    engine='openpyxl'
+)
+```
+
+Após a inspeção, a primeira aba selecionada é armazenada na variável `df_2015` e utilizada como base para a extração principal.
+
+## 4. Etapas do processamento
+
+### 4.1 Leitura e inspeção inicial
+
+Inicialmente, o arquivo Excel é carregado utilizando Pandas:
+
+```python
+df = pd.read_excel(
+    '02_Equipamento_Utlizado_para_Acessar_a_Internet.xlsx'
+)
+```
+
+São realizadas verificações exploratórias para compreender a estrutura da planilha:
+
+- Dimensões da tabela (`shape`).
+- Identificação das colunas.
+- Tipos de dados e informações gerais (`info`).
+- Quantidade de valores ausentes.
+- Estatísticas descritivas (`describe`).
+- Total de valores nulos.
+- Quantidade de registros duplicados.
+
+Após a inspeção, é executada a remoção de registros duplicados utilizando `drop_duplicates()`.
+
+Também é apresentada a tabela resultante por meio de `to_string()`.
+
+Essa etapa permite identificar características gerais da base antes da extração específica dos equipamentos.
+
+### 4.2 Inspeção das abas
+
+Para identificar a organização das planilhas, são selecionadas as abas de índice 2 e 3.
+
+Um laço `for` percorre os DataFrames e apresenta:
+
+- Nome ou índice da aba.
+- Dimensões.
+- Nomes das colunas.
+- Primeiras dez linhas de cada tabela.
+
+O objetivo é identificar a estrutura das informações e localizar as tabelas necessárias para o processamento.
+
+### 4.3 Configuração da visualização
+
+Para facilitar a inspeção da planilha, são configuradas opções de exibição do Pandas:
+
+```python
+pd.set_option('display.max_columns', None)
+pd.set_option('display.max_rows', None)
+pd.set_option('display.width', 200)
+```
+
+Essas configurações permitem visualizar todas as colunas e linhas, além de ampliar a largura de exibição.
+
+A primeira aba selecionada é armazenada em `df_2015` e apresentada integralmente.
+
+### 4.4 Identificação das regiões
+
+São definidas as seis regiões utilizadas na análise:
+
+```python
+regioes = [
+    'Brasil',
+    'Norte',
+    'Nordeste',
+    'Sudeste',
+    'Sul',
+    'Centro-Oeste'
+]
+```
+
+Essa padronização permite organizar os resultados geograficamente e comparar as informações entre as Grandes Regiões brasileiras.
+
+### 4.5 Identificação dos equipamentos
+
+O script define uma lista com os equipamentos identificados na tabela:
+
+```python
+equipamentos = [
+    'Microcomputador',
+    'Telefone móvel celular ou tablet',
+    'Telefone móvel celular',
+    'Tablet',
+    'Televisão',
+    'Outro equipamento'
+]
+```
+
+Essas categorias são utilizadas para identificar os equipamentos durante a leitura das linhas da planilha.
+
+A variável `equipamento_atual` armazena o equipamento identificado mais recentemente.
+
+Quando uma categoria presente na lista é encontrada, ela atualiza o equipamento atual.
+
+As linhas seguintes passam a ser associadas a esse equipamento até que outra categoria seja identificada.
+
+Essa estratégia permite interpretar uma planilha em que as informações estão organizadas hierarquicamente.
+
+### 4.6 Extração dos dados
+
+A extração principal é realizada utilizando um laço `for`:
+
+```python
+for i in range(4, 27):
+```
+
+O processamento percorre as linhas selecionadas da planilha.
+
+Para cada linha, são realizadas as seguintes operações:
+
+1. Identificação do nome da categoria.
+2. Verificação de valores ausentes.
+3. Remoção de espaços desnecessários.
+4. Identificação do equipamento correspondente.
+5. Extração dos valores das regiões.
+6. Organização dos registros em uma lista de dicionários.
+
+A variável `dados` armazena os registros extraídos.
+
+### 4.7 Extração das quantidades absolutas
+
+A primeira extração utiliza as posições das colunas correspondentes aos valores absolutos.
+
+```python
+for j, regiao in enumerate(regioes):
+
+    valor = pd.to_numeric(
+        df_2015.iloc[i, j + 1],
+        errors='coerce'
+    )
+```
+
+O processamento percorre as seis regiões e converte os valores para formato numérico.
+
+Quando o valor não é ausente, é adicionado um registro contendo:
+
+| Campo | Descrição |
+|---|---|
+| Ano | Ano de referência: 2015 |
+| Região | Grande Região brasileira |
+| Equipamento | Equipamento identificado |
+| Situação | Categoria da linha da tabela |
+| Indicador | Quantidade (mil pessoas) |
+| Valor | Quantidade correspondente |
+
+A identificação `Quantidade (mil pessoas)` indica a unidade utilizada para esse indicador.
+
+### 4.8 Extração dos percentuais
+
+A segunda extração utiliza as colunas destinadas aos valores percentuais.
+
+```python
+for j, regiao in enumerate(regioes):
+
+    valor = pd.to_numeric(
+        df_2015.iloc[i, j + 8],
+        errors='coerce'
+    )
+```
+
+Assim como na extração anterior, os valores são convertidos para formato numérico.
+
+Os registros são adicionados à lista `dados`, contendo:
+
+| Campo | Descrição |
+|---|---|
+| Ano | Ano de referência: 2015 |
+| Região | Grande Região brasileira |
+| Equipamento | Equipamento identificado |
+| Situação | Categoria da linha da tabela |
+| Indicador | Percentual (%) |
+| Valor | Percentual correspondente |
+
+Essa etapa permite trabalhar com valores absolutos e relativos na mesma estrutura de dados.
+
+### 4.9 Construção do DataFrame final
+
+Após a extração, a lista de registros é transformada em um DataFrame:
+
+```python
+df_final = pd.DataFrame(dados)
+```
+
+O resultado reúne as informações extraídas das duas estruturas de valores:
+
+- Quantidades absolutas.
+- Percentuais.
+
+A base final possui seis colunas:
+
+| Coluna | Descrição |
+|---|---|
+| Ano | Ano de referência dos dados |
+| Região | Região geográfica |
+| Equipamento | Equipamento utilizado |
+| Situação | Categoria ou situação apresentada na tabela |
+| Indicador | Tipo de medida utilizada |
+| Valor | Valor numérico correspondente |
+
+Essa organização permite analisar diferentes equipamentos sem precisar manter uma tabela independente para cada categoria.
+
+## 5. Validação dos dados
+
+Após a criação do DataFrame final, são realizadas verificações:
+
+```python
+print(df_final.head(20))
+print(df_final.shape)
+print(df_final.isnull().sum())
+```
+
+Essas operações permitem:
+
+- Visualizar os primeiros vinte registros.
+- Verificar as dimensões da tabela.
+- Identificar valores ausentes por coluna.
+
+Essa etapa é importante para conferir a estrutura resultante da extração e identificar possíveis inconsistências.
+
+## 6. Exportação dos dados
+
+Após a preparação, o DataFrame é exportado em dois formatos.
+
+### 6.1 Exportação CSV
+
+O primeiro arquivo gerado é:
+
+`internet_equipamentos_2015.csv`
+
+A exportação utiliza:
+
+```python
+df_final.to_csv(
+    'internet_equipamentos_2015.csv',
+    index=False,
+    encoding='utf-8-sig'
+)
+```
+
+O formato CSV permite importar os dados em ferramentas de análise e visualização, incluindo Looker Studio e Excel.
+
+A codificação `utf-8-sig` auxilia na preservação de caracteres especiais.
+
+### 6.2 Exportação Excel
+
+O segundo arquivo gerado é:
+
+`internet_equipamentos_2015.xlsx`
+
+A exportação utiliza:
+
+```python
+df_final.to_excel(
+    'internet_equipamentos_2015.xlsx',
+    index=False,
+    sheet_name='Equipamentos',
+    engine='openpyxl'
+)
+```
+
+O arquivo contém uma única aba chamada `Equipamentos`, reunindo todos os registros extraídos.
+
+## 7. Estrutura dos dados finais
+
+A base final apresenta a seguinte organização:
+
+- `Ano`
+- `Região`
+- `Equipamento`
+- `Situação`
+- `Indicador`
+- `Valor`
+
+Essa estrutura permite realizar diferentes análises utilizando as categorias disponíveis.
+
+A presença da coluna `Indicador` permite distinguir quantidades absolutas de percentuais, enquanto a coluna `Equipamento` possibilita comparar as tecnologias utilizadas para acessar a internet.
+
+## 8. Aplicação no Looker Studio
+
+O arquivo CSV pode ser utilizado como fonte de dados no Looker Studio.
+
+A estrutura preparada permite desenvolver visualizações como:
+
+- Comparação entre equipamentos utilizados.
+- Ranking de equipamentos por região.
+- Distribuição percentual dos equipamentos.
+- Quantidade de pessoas por equipamento.
+- Comparação entre Grandes Regiões.
+- Indicadores por situação.
+- Filtros por equipamento e região.
+
+A coluna `Equipamento` permite implementar um filtro interativo para selecionar uma tecnologia específica.
+
+A coluna `Indicador` também pode ser utilizada como filtro para alternar entre quantidades e percentuais.
+
+É importante considerar que os valores absolutos estão expressos em mil pessoas e os valores percentuais estão em porcentagem. Portanto, os dois tipos
