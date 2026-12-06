@@ -1,0 +1,361 @@
+RELATÓRIO DE ANÁLISE DE DADOS
+
+Expansão da Tecnologia: Posse de Celulares e Uso da Internet no Brasil (2013–2015)
+
+Projeto de Análise de Dados
+
+1. Introdução
+
+A expansão da tecnologia transformou a maneira como a população se comunica, consome informações e acessa serviços digitais. Nesse contexto, os telefones celulares e os equipamentos utilizados para acessar a internet passaram a desempenhar um papel cada vez mais importante na sociedade.
+
+Este projeto tem como finalidade analisar a posse de telefones móveis celulares para uso pessoal e a utilização de equipamentos para acessar a internet no Brasil, considerando o período de 2013 a 2015.
+
+A análise utiliza informações da Pesquisa Nacional por Amostra de Domicílios (PNAD), disponibilizadas pelo Instituto Brasileiro de Geografia e Estatística (IBGE).
+
+2. Objetivos
+
+2.1 Objetivo geral
+
+Investigar a presença e a utilização de tecnologias digitais pela população brasileira entre 2013 e 2015, identificando características regionais e demográficas relacionadas à posse de celulares e ao acesso à internet.
+
+2.2 Objetivos específicos
+
+Analisar a posse de telefones celulares para uso pessoal.
+
+Identificar diferenças entre as Grandes Regiões brasileiras.
+
+Investigar diferenças relacionadas ao sexo e à faixa etária.
+
+Analisar os equipamentos utilizados para acessar a internet.
+
+Organizar e tratar os dados para permitir comparações.
+
+Desenvolver visualizações e indicadores utilizando Looker Studio.
+
+3. Fontes de dados
+
+Foram selecionadas três bases de dados do IBGE:
+
+Ano
+
+Arquivo
+
+Conteúdo
+
+2013
+
+celulares.xls
+
+Posse de telefone móvel celular para uso pessoal
+
+2014
+
+Posse_de_Telefone_Movel_Celular.xlsx
+
+Posse de celular por sexo, idade e região
+
+2015
+
+02_Equipamento_Utlizado_para_Acessar_a_Internet.xlsx
+
+Equipamentos utilizados para acessar a internet
+
+As planilhas apresentam estruturas diferentes, exigindo processos específicos de extração e organização.
+
+Uma característica identificada foi a ausência de uma coluna de ano nas tabelas originais. Por esse motivo, foi necessário identificar o ano correspondente a cada arquivo e incorporá-lo aos dados durante a preparação.
+
+4. Metodologia
+
+O desenvolvimento foi dividido em quatro etapas principais.
+
+4.1 Extração dos dados
+
+Foi utilizada a linguagem Python para acessar as planilhas e identificar as tabelas relevantes.
+
+A biblioteca Pandas foi utilizada para leitura dos arquivos, identificação de abas, inspeção de colunas e extração das informações.
+
+Durante essa etapa, foram identificadas tabelas com informações sobre:
+
+Quantidade de pessoas com telefone celular.
+
+Distribuição percentual da população.
+
+Percentual de posse de celular.
+
+Distribuição por sexo e faixa etária.
+
+Diferenças entre as Grandes Regiões.
+
+Equipamentos utilizados para acessar a internet.
+
+4.2 Análise exploratória
+
+Foi realizada uma inspeção inicial das bases, verificando:
+
+Dimensões das tabelas.
+
+Nomes das colunas.
+
+Tipos de dados.
+
+Valores ausentes.
+
+Registros duplicados.
+
+Estatísticas descritivas.
+
+Essa etapa permitiu compreender a estrutura das planilhas e identificar problemas que precisavam ser tratados antes da análise.
+
+4.3 Tratamento e preparação
+
+O tratamento foi realizado utilizando Pandas.
+
+Entre as operações desenvolvidas estão:
+
+Identificação e remoção de registros duplicados.
+
+Verificação de valores ausentes.
+
+Organização dos nomes das colunas.
+
+Extração de tabelas específicas das planilhas.
+
+Padronização das categorias.
+
+Inclusão da coluna Ano.
+
+Organização dos dados por região, sexo, faixa etária e equipamento.
+
+Preparação de tabelas para utilização no Looker Studio.
+
+Também foi necessário considerar que algumas planilhas apresentavam várias tabelas dentro da mesma aba, enquanto outras estavam organizadas em abas separadas por região.
+
+4.4 Visualização dos dados
+
+Após a preparação, os dados foram utilizados no Looker Studio para desenvolver um dashboard interativo.
+
+Foram trabalhados indicadores, tabelas e gráficos para facilitar a interpretação das informações.
+
+5. Resultados e análises
+
+5.1 Posse de telefone celular em 2014
+
+Os dados extraídos da PNAD 2014 apresentam um resultado nacional de 77,9% de posse de telefone móvel celular para uso pessoal entre pessoas de 10 anos ou mais.
+
+A distribuição regional apresentou diferenças importantes:
+
+Região
+
+Percentual
+
+Centro-Oeste
+
+86,0%
+
+Sul
+
+82,2%
+
+Sudeste
+
+81,9%
+
+Nordeste
+
+69,9%
+
+Norte
+
+69,4%
+
+Brasil
+
+77,9%
+
+O Centro-Oeste apresentou o maior percentual, enquanto a Região Norte apresentou o menor.
+
+A diferença entre essas regiões foi de 16,6 pontos percentuais.
+
+Esse resultado demonstra que a posse de celulares não estava distribuída de maneira uniforme pelo território brasileiro.
+
+5.2 Análise por sexo
+
+A distribuição da posse de celulares em 2014 apresentou os seguintes resultados:
+
+Sexo
+
+Percentual
+
+Mulheres
+
+78,6%
+
+Homens
+
+77,3%
+
+A diferença foi de 1,3 ponto percentual, com resultado ligeiramente superior entre as mulheres.
+
+Portanto, os resultados indicam uma pequena diferença entre os grupos analisados.
+
+5.3 Análise por faixa etária
+
+A idade também apresentou relação com a posse de telefones celulares.
+
+Faixa etária
+
+Percentual
+
+10 a 14 anos
+
+54,1%
+
+15 a 17 anos
+
+80,8%
+
+18 a 19 anos
+
+87,2%
+
+20 a 24 anos
+
+89,4%
+
+60 anos ou mais
+
+55,6%
+
+A faixa de 20 a 24 anos apresentou um dos maiores percentuais observados, enquanto a população com 60 anos ou mais apresentou um percentual consideravelmente menor.
+
+Esse comportamento demonstra diferenças na presença da tecnologia entre os grupos etários.
+
+5.4 Análise da utilização de equipamentos para acessar a internet
+
+A base de 2015 foi selecionada para investigar quais equipamentos eram utilizados pela população para acessar a internet.
+
+Entre as categorias trabalhadas no projeto estão:
+
+Telefone móvel celular.
+
+Microcomputador.
+
+Tablet.
+
+Televisão.
+
+Outros equipamentos.
+
+Os dados foram extraídos de uma planilha organizada por Grandes Regiões, exigindo atenção especial à identificação das tabelas e à padronização das categorias.
+
+A visualização desenvolvida no Looker Studio permite comparar os equipamentos e observar diferenças entre as regiões brasileiras.
+
+Observação: os valores finais por equipamento ainda precisam ser consolidados e validados antes de estabelecer um ranking definitivo.
+
+5.5 Comparação entre 2013 e 2015
+
+O objetivo dessa comparação é identificar a evolução da presença dos celulares e das tecnologias de acesso à internet ao longo do período estudado.
+
+As bases de 2013 e 2014 contêm informações sobre posse de telefone móvel celular, enquanto a base de 2015 selecionada neste projeto apresenta informações sobre equipamentos utilizados para acessar a internet.
+
+Como os indicadores não representam necessariamente a mesma variável, é necessário separar a análise de posse de celulares da análise dos equipamentos utilizados para acessar a internet.
+
+Assim, a comparação temporal deve utilizar indicadores equivalentes, evitando conclusões incorretas.
+
+6. Desenvolvimento do dashboard
+
+Foi desenvolvido um dashboard no Looker Studio com o objetivo de apresentar os resultados de maneira visual e interativa.
+
+Entre os elementos trabalhados estão:
+
+Indicadores de valor e média.
+
+Quantidade de equipamentos analisados.
+
+Tabela de comparação regional.
+
+Gráficos de equipamentos mais utilizados.
+
+Comparação de indicadores entre as regiões brasileiras.
+
+Também foi planejada a utilização de filtros por região e equipamento para permitir que o usuário selecione categorias específicas e observe os resultados correspondentes.
+
+A utilização do dashboard facilita a exploração dos dados e complementa as análises realizadas em Python.
+
+7. Principais descobertas
+
+Com base nos resultados numéricos já consolidados, destacam-se:
+
+Em 2014, 77,9% das pessoas de 10 anos ou mais possuíam telefone móvel celular para uso pessoal.
+
+O Centro-Oeste apresentou o maior percentual regional, com 86%.
+
+A Região Norte apresentou o menor percentual, com 69,4%.
+
+As mulheres apresentaram percentual de posse de celular ligeiramente superior ao dos homens.
+
+A faixa etária de 20 a 24 anos apresentou 89,4% de posse de celular.
+
+A população com 60 anos ou mais apresentou 55,6%, indicando uma diferença importante entre as faixas etárias.
+
+Esses resultados evidenciam diferenças regionais e demográficas na presença da tecnologia.
+
+8. Limitações da análise
+
+Durante o desenvolvimento, foram identificadas algumas limitações:
+
+As planilhas apresentam estruturas diferentes.
+
+Algumas tabelas possuem informações distribuídas em várias abas.
+
+Os arquivos originais não apresentam uma coluna de ano padronizada.
+
+Nem todos os indicadores podem ser comparados diretamente entre os três anos.
+
+Os resultados finais de 2013 e 2015 ainda precisam de consolidação para uma comparação temporal completa.
+
+Essas limitações foram consideradas durante a preparação dos dados para evitar interpretações equivocadas.
+
+9. Conclusão
+
+O projeto permitiu explorar dados do IBGE relacionados à posse de telefones celulares e à utilização de equipamentos para acessar a internet no Brasil.
+
+A análise de 2014 demonstrou que a posse de celulares já apresentava uma presença expressiva na população brasileira, alcançando 77,9% das pessoas com 10 anos ou mais.
+
+Entretanto, foram observadas diferenças importantes entre as regiões e as faixas etárias. O Centro-Oeste apresentou o maior percentual regional, enquanto a Região Norte apresentou o menor. Também foi identificada uma diferença entre os grupos etários, com maior presença de celulares entre os adultos jovens do que entre as pessoas com 60 anos ou mais.
+
+O desenvolvimento do projeto também proporcionou a aplicação prática de ferramentas de análise de dados, especialmente Python, Pandas e Looker Studio.
+
+A extração, organização, limpeza e visualização das informações demonstraram a importância de preparar corretamente os dados antes de produzir indicadores e conclusões.
+
+Como continuidade, recomenda-se finalizar a consolidação das bases de 2013 e 2015, validar os indicadores de equipamentos e desenvolver comparações temporais utilizando métricas equivalentes.
+
+Dessa forma, será possível apresentar uma avaliação mais completa da expansão tecnológica no Brasil durante o período de 2013 a 2015.
+
+10. Tecnologias utilizadas
+
+Python: linguagem utilizada no processamento dos dados.
+
+Pandas: leitura, extração, limpeza e organização das tabelas.
+
+NumPy: suporte às operações numéricas.
+
+Matplotlib e Seaborn: ferramentas de visualização e análise gráfica.
+
+Looker Studio: desenvolvimento do dashboard interativo.
+
+Git e GitHub: organização e versionamento do projeto.
+
+11. Referências
+
+Instituto Brasileiro de Geografia e Estatística (IBGE).
+
+Pesquisa Nacional por Amostra de Domicílios (PNAD), anos de 2013, 2014 e 2015.
+
+Bases utilizadas:
+
+Posse de telefone móvel celular para uso pessoal.
+
+Equipamentos utilizados para acessar a internet.
+
+Fonte dos dados: IBGE.
